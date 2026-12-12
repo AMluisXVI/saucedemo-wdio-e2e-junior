@@ -27,6 +27,7 @@ features/*.feature          ← QUÉ se prueba (Gherkin, lo lee cualquiera)
 features/step-definitions/  ← CÓMO se prueba cada frase (código + aserciones)
 pages/*.page.js             ← DÓNDE están los elementos (localizadores) y acciones de cada página
 wdio.conf.js                ← CON QUÉ se prueba (navegadores, tiempos, hooks, informes)
+config/settings.js          ← los valores que se pueden cambiar (URL, contraseña, navegadores, tiempos)
 ```
 
 Cada capa tiene una sola responsabilidad. Si cambia el diseño de la página, solo se tocan los page objects. Si cambia una regla de negocio, solo el `.feature` y su paso.
@@ -35,7 +36,7 @@ Cada capa tiene una sola responsabilidad. Si cambia el diseño de la página, so
 
 ### 4.1 Herramienta de automatización: driver bien configurado
 
-En `wdio.conf.js`:
+En `wdio.conf.js`, con los valores tomados de `config/settings.js`:
 
 - **`capabilities`**: una por navegador. Se eligen con la variable `BROWSERS` (por defecto los tres).
 - **`HEADLESS=true`**: corre sin abrir ventanas (lo usa la CI).
@@ -79,7 +80,8 @@ Escenarios:
 | Feature | Escenario | Tipo |
 |---|---|---|
 | Login | A standard user logs in | positivo |
-| Login | Login is rejected (locked out, wrong password, empty username, empty password) | 4 negativos |
+| Login | A locked out user is rejected | negativo |
+| Login | Login is rejected (wrong password, empty username, empty password) | 3 negativos |
 | Checkout | A customer buys one product | positivo, flujo completo |
 | Checkout | Checkout form shows an error (first name, last name, postal code) | 3 negativos |
 
@@ -114,6 +116,13 @@ Manejo de errores:
 - ESLint sin errores (`npm run lint`).
 - README con escenarios, estructura, comandos y variables.
 - CI que corre lint y pruebas en cada cambio.
+
+### 4.7 Sin valores fijos (hardcoding)
+
+- **`config/settings.js`** reúne la URL, la contraseña, los navegadores, el modo headless, los tags, los tiempos, el tamaño de ventana y la carpeta de Allure. Cada valor se puede cambiar con una variable de entorno (`BASE_URL`, `SAUCE_PASSWORD`, `WAIT_TIMEOUT`...) sin tocar el código.
+- **La contraseña válida no está en los `.feature`**: el paso "with the valid password" la toma de la configuración. En los `.feature` solo quedan contraseñas incorrectas o vacías, que son parte del caso de prueba.
+- **Las rutas de las páginas** (`/cart.html`...) están en cada page object (`CartPage.path`), no repetidas en los pasos.
+- **Los datos de prueba sí están en los `.feature`** (producto, precio, nombres, mensajes): en BDD esos valores son la especificación, y se leen en las tablas *Examples*.
 
 ## 5. Qué pasa cuando ejecuto `npm test`
 
@@ -159,6 +168,9 @@ La terminal muestra lo esperado y lo recibido, Allure guarda la captura del paso
 
 **¿Cómo sabes que funciona en los tres navegadores?**
 Por el workflow de GitHub Actions: un job por navegador, todos en verde.
+
+**¿Cómo evitas el hardcoding?**
+Todo lo configurable está en `config/settings.js` con variables de entorno, las rutas están en los page objects y la contraseña válida no aparece en los escenarios.
 
 **¿Por qué limpias cookies y `localStorage` después de cada escenario?**
 Saucedemo guarda el carrito en `localStorage`. Sin limpiarlo, un escenario heredaría productos del anterior y el contador del carrito sería incorrecto.

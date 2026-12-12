@@ -1,17 +1,10 @@
 // Configuración de WebdriverIO: navegadores, features de Cucumber, tiempos de espera e informes.
-//
-// Variables de entorno (todas opcionales):
-//   BROWSERS  navegadores separados por coma: chrome, firefox, edge   (por defecto: los tres)
-//   HEADLESS  "true" para correr sin ventana (lo usa la CI)            (por defecto: false)
-//   TAGS      expresión de tags de Cucumber, p. ej. "@smoke"           (por defecto: todos)
+// Los valores que se pueden cambiar (URL, navegadores, tiempos...) están en config/settings.js.
 import fs from 'node:fs';
 import { browser } from '@wdio/globals';
-
-const headless = process.env.HEADLESS === 'true';
-const requestedBrowsers = (process.env.BROWSERS || 'chrome,firefox,edge')
-    .split(',')
-    .map((name) => name.trim().toLowerCase())
-    .filter(Boolean);
+import {
+    BASE_URL, BROWSERS, HEADLESS, TAGS, WAIT_TIMEOUT, STEP_TIMEOUT, WINDOW, ALLURE_RESULTS_DIR,
+} from './config/settings.js';
 
 // Desactiva el aviso "contraseña filtrada" de Chrome/Edge, que puede tapar la página de saucedemo.
 const chromiumPrefs = {
@@ -20,8 +13,8 @@ const chromiumPrefs = {
     'profile.password_manager_leak_detection': false,
 };
 const chromiumArgs = [
-    '--window-size=1280,800',
-    ...(headless ? ['--headless=new'] : []),
+    `--window-size=${WINDOW.width},${WINDOW.height}`,
+    ...(HEADLESS ? ['--headless=new'] : []),
     // En la CI (contenedor Linux) Edge no arranca con el sandbox ni con /dev/shm pequeño.
     ...(process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
 ];
@@ -35,7 +28,7 @@ const browserCapabilities = {
     firefox: {
         browserName: 'firefox',
         'moz:firefoxOptions': {
-            args: ['-width=1280', '-height=800', ...(headless ? ['-headless'] : [])],
+            args: [`-width=${WINDOW.width}`, `-height=${WINDOW.height}`, ...(HEADLESS ? ['-headless'] : [])],
         },
     },
     edge: {
@@ -45,7 +38,7 @@ const browserCapabilities = {
 };
 
 // Si el nombre no existe se para enseguida con un mensaje claro, en vez de fallar más tarde.
-const unknown = requestedBrowsers.filter((name) => !browserCapabilities[name]);
+const unknown = BROWSERS.filter((name) => !browserCapabilities[name]);
 if (unknown.length > 0) {
     throw new Error(
         `Unknown browser(s) in BROWSERS: ${unknown.join(', ')}. ` +
@@ -60,20 +53,20 @@ export const config = {
     specs: ['./features/**/*.feature'],
     // Cada .feature corre en cada navegador; hasta 6 sesiones a la vez (2 features x 3 navegadores).
     maxInstances: 6,
-    capabilities: requestedBrowsers.map((name) => browserCapabilities[name]),
+    capabilities: BROWSERS.map((name) => browserCapabilities[name]),
 
     // Dirección de la tienda: así basta con browser.url('/').
-    baseUrl: 'https://www.saucedemo.com',
+    baseUrl: BASE_URL,
     logLevel: 'warn',
     // Cuánto esperar (ms) a que aparezca un elemento o se cumpla un expect.
-    waitforTimeout: 10000,
+    waitforTimeout: WAIT_TIMEOUT,
 
     framework: 'cucumber',
     cucumberOpts: {
         require: ['./features/step-definitions/**/*.js'],
         // Tiempo máximo de cada paso.
-        timeout: 60000,
-        tags: process.env.TAGS || '',
+        timeout: STEP_TIMEOUT,
+        tags: TAGS,
         // Un paso definido dos veces hace fallar el escenario.
         // (Un paso sin definir ya falla por defecto.)
         failAmbiguousDefinitions: true,
@@ -83,14 +76,14 @@ export const config = {
     reporters: [
         'spec',
         ['allure', {
-            outputDir: 'allure-results',
+            outputDir: ALLURE_RESULTS_DIR,
             useCucumberStepReporter: true,
             disableWebdriverStepsReporting: true,
         }],
     ],
 
     // Antes de empezar: borra los resultados anteriores para que el informe solo muestre esta ejecución.
-    onPrepare: () => fs.rmSync('allure-results', { recursive: true, force: true }),
+    onPrepare: () => fs.rmSync(ALLURE_RESULTS_DIR, { recursive: true, force: true }),
 
     // Si un paso falla: guarda una captura; Allure la adjunta al paso que falló.
     afterStep: async (step, scenario, result) => {

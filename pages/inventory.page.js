@@ -6,6 +6,9 @@ import CartPage from './cart.page.js';
  * Aquí se añaden productos al carrito y se ve el contador del carrito (badge).
  */
 class InventoryPage {
+    /** Ruta de la página (se suma al baseUrl). */
+    path = '/inventory.html';
+
     /** Título de la página: "Products". */
     get title() { return $('[data-test="title"]'); }
     /** Icono del carrito (lleva a /cart.html). */

@@ -7,6 +7,13 @@ import { $ } from '@wdio/globals';
  * 3. /checkout-complete.html  mensaje final
  */
 class CheckoutPage {
+    /** Rutas de las tres pantallas del checkout. */
+    paths = {
+        information: '/checkout-step-one.html',
+        overview: '/checkout-step-two.html',
+        complete: '/checkout-complete.html',
+    };
+
     // Paso 1: formulario.
     get firstName() { return $('[data-test="firstName"]'); }
     get lastName() { return $('[data-test="lastName"]'); }

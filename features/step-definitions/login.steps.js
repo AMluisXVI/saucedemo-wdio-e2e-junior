@@ -16,9 +16,7 @@ import { Given, When, Then } from '@wdio/cucumber-framework';
 import { browser, expect } from '@wdio/globals';
 import LoginPage from '../../pages/login.page.js';
 import InventoryPage from '../../pages/inventory.page.js';
-
-// Contraseña común de todos los usuarios de prueba de saucedemo.
-const PASSWORD = 'secret_sauce';
+import { PASSWORD } from '../../config/settings.js';
 
 // Abre el login y comprueba que cargó.
 Given('I am on the login page', async () => {
@@ -31,17 +29,23 @@ Given('I am on the login page', async () => {
 Given('I am logged in as {string}', async (username) => {
     await LoginPage.open();
     await LoginPage.login(username, PASSWORD);
-    await expect(browser).toHaveUrl(expect.stringContaining('/inventory.html'));
+    await expect(browser).toHaveUrl(expect.stringContaining(InventoryPage.path));
 });
 
 // Solo la acción; el resultado lo comprueba el Then siguiente.
+// La contraseña válida viene de config/settings.js, no del .feature.
+When('I log in as {string} with the valid password', async (username) => {
+    await LoginPage.login(username, PASSWORD);
+});
+
+// Para los casos de error: la contraseña (incorrecta o vacía) viene del .feature.
 When('I log in as {string} with password {string}', async (username, password) => {
     await LoginPage.login(username, password);
 });
 
 // Login correcto: URL de productos, título "Products" y ningún error.
 Then('I should be on the products page', async () => {
-    await expect(browser).toHaveUrl(expect.stringContaining('/inventory.html'));
+    await expect(browser).toHaveUrl(expect.stringContaining(InventoryPage.path));
     await expect(InventoryPage.title).toHaveText('Products');
     await expect(LoginPage.error).not.toBeExisting();
 });
@@ -54,6 +58,6 @@ Then('I should see the login error {string}', async (message) => {
 
 // Login rechazado: no se navega a productos y el botón Login sigue ahí.
 Then('I should stay on the login page', async () => {
-    await expect(browser).not.toHaveUrl(expect.stringContaining('/inventory.html'));
+    await expect(browser).not.toHaveUrl(expect.stringContaining(InventoryPage.path));
     await expect(LoginPage.loginButton).toBeDisplayed();
 });

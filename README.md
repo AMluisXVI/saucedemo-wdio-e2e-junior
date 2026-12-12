@@ -21,7 +21,8 @@ A guide in Spanish that explains every tool and decision is in [docs/EXPLICACION
 | **UC-1** `features/checkout.feature` | *A customer buys one product* | Log in as `standard_user`, add **Sauce Labs Backpack**, cart badge shows `1`, the cart has only that product at `$29.99`, fill in the form, the overview shows `Item total: $29.99`, finish and see **"Thank you for your order!"**, the cart is empty again |
 | | *Checkout form shows an error when … is missing* (outline, 3 rows) | Leaving first name, last name or postal code empty shows the exact error and the form does not move on |
 | **UC-2** `features/login.feature` | *A standard user logs in* | `standard_user` reaches `/inventory.html` and the **Products** page, with no error |
-| | *Login is rejected for …* (outline, 4 rows) | `locked_out_user`, a wrong password, an empty username and an empty password each show the exact *"Epic sadface: …"* message and stay on the login page |
+| | *A locked out user is rejected* | `locked_out_user` sees *"Epic sadface: Sorry, this user has been locked out."* and stays on the login page |
+| | *Login is rejected for …* (outline, 3 rows) | A wrong password, an empty username and an empty password each show the exact *"Epic sadface: …"* message and stay on the login page |
 
 Example (`features/login.feature`):
 
@@ -50,6 +51,7 @@ Scenario Outline: Login is rejected for "<case>"
 │   └── checkout.page.js
 ├── docs/EXPLICACION.md         # study guide (Spanish): tools, rubric criteria, demo, Q&A
 ├── .github/workflows/e2e.yml   # CI: lint + scenarios on Chrome, Firefox and Edge
+├── config/settings.js          # every configurable value (URL, password, browsers, timeouts…), overridable by env vars
 ├── wdio.conf.js                # WebdriverIO configuration: browsers, Cucumber, timeouts, hooks, reporters
 └── eslint.config.js            # lint rules (npm run lint)
 ```
@@ -79,6 +81,12 @@ The same options can be combined with environment variables:
 | `BROWSERS` | comma-separated list: `chrome`, `firefox`, `edge` | all three |
 | `HEADLESS` | `true` / `false` | `false` |
 | `TAGS` | a Cucumber tag expression, e.g. `@login and not @smoke` | all scenarios |
+| `BASE_URL` | URL of the store under test | `https://www.saucedemo.com` |
+| `SAUCE_PASSWORD` | password of the test users | `secret_sauce` (public, shown on the login page) |
+| `WAIT_TIMEOUT` | ms to wait for an element or an assertion | `10000` |
+| `STEP_TIMEOUT` | max ms per Cucumber step | `60000` |
+
+All of them, with their defaults, live in `config/settings.js`: nothing else in the code has a URL, password or timeout written in it.
 
 An unknown browser name stops the run at once with a clear message.
 

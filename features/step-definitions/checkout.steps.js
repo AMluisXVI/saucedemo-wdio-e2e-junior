@@ -17,7 +17,7 @@ Given('I am on the checkout form with {string} in the cart', async (product) => 
     await InventoryPage.openCart();
     await expect(CartPage.itemName).toHaveText(product);
     await CartPage.checkout();
-    await expect(browser).toHaveUrl(expect.stringContaining('/checkout-step-one.html'));
+    await expect(browser).toHaveUrl(expect.stringContaining(CheckoutPage.paths.information));
 });
 
 When('I add {string} to the cart', async (product) => {
@@ -31,7 +31,7 @@ Then('the cart badge should show {string}', async (count) => {
 
 When('I open the cart', async () => {
     await InventoryPage.openCart();
-    await expect(browser).toHaveUrl(expect.stringContaining('/cart.html'));
+    await expect(browser).toHaveUrl(expect.stringContaining(CartPage.path));
 });
 
 // El carrito tiene un solo producto, con el nombre y precio esperados.
@@ -43,7 +43,7 @@ Then('the cart should contain only {string} with price {string}', async (product
 
 When('I proceed to checkout', async () => {
     await CartPage.checkout();
-    await expect(browser).toHaveUrl(expect.stringContaining('/checkout-step-one.html'));
+    await expect(browser).toHaveUrl(expect.stringContaining(CheckoutPage.paths.information));
 });
 
 When('I fill in first name {string}, last name {string} and postal code {string}',
@@ -53,7 +53,7 @@ When('I fill in first name {string}, last name {string} and postal code {string}
 
 // Resumen del pedido: producto correcto y total sin impuestos.
 Then('the order overview should show {string} with {string}', async (product, subtotal) => {
-    await expect(browser).toHaveUrl(expect.stringContaining('/checkout-step-two.html'));
+    await expect(browser).toHaveUrl(expect.stringContaining(CheckoutPage.paths.overview));
     await expect(CheckoutPage.itemName).toHaveText(product);
     await expect(CheckoutPage.subtotal).toHaveText(subtotal);
 });
@@ -64,7 +64,7 @@ When('I finish the order', async () => {
 
 // Página final de la compra.
 Then('I should see the message {string}', async (message) => {
-    await expect(browser).toHaveUrl(expect.stringContaining('/checkout-complete.html'));
+    await expect(browser).toHaveUrl(expect.stringContaining(CheckoutPage.paths.complete));
     await expect(CheckoutPage.completeHeader).toHaveText(message);
 });
 
@@ -78,5 +78,5 @@ Then('I should see the checkout error {string}', async (message) => {
     await expect(CheckoutPage.error).toBeDisplayed();
     await expect(CheckoutPage.error).toHaveText(message);
     // El formulario no avanza al resumen.
-    await expect(browser).toHaveUrl(expect.stringContaining('/checkout-step-one.html'));
+    await expect(browser).toHaveUrl(expect.stringContaining(CheckoutPage.paths.information));
 });
