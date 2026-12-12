@@ -8,6 +8,8 @@
 
 Automated end-to-end tests for [saucedemo.com](https://www.saucedemo.com/) with **WebdriverIO** and **Cucumber (BDD)**. The scenarios are written in Gherkin (**Given / When / Then**), the locators live in **page objects** and use the site's stable **`data-test`** attributes, and every scenario runs on **Chrome, Firefox and Edge in parallel**. Results go to the terminal and to an **Allure** report, with a screenshot of any failed step.
 
+A guide in Spanish that explains every tool and decision is in [docs/EXPLICACION.md](docs/EXPLICACION.md).
+
 **Highlights:** 2 features · 9 scenarios × 3 browsers · positive and negative cases · data-driven `Scenario Outline` tables · assertions on text, URL, cart badge, item count and prices · CI on GitHub Actions for every browser.
 
 <a id="test-cases"></a>
@@ -46,6 +48,7 @@ Scenario Outline: Login is rejected for "<case>"
 │   ├── inventory.page.js
 │   ├── cart.page.js
 │   └── checkout.page.js
+├── docs/EXPLICACION.md         # study guide (Spanish): tools, rubric criteria, demo, Q&A
 ├── .github/workflows/e2e.yml   # CI: lint + scenarios on Chrome, Firefox and Edge
 ├── wdio.conf.js                # WebdriverIO configuration: browsers, Cucumber, timeouts, hooks, reporters
 └── eslint.config.js            # lint rules (npm run lint)
