@@ -23,6 +23,8 @@ const chromiumArgs = [
     '--window-size=1280,800',
     '--disable-search-engine-choice-screen',
     ...(headless ? ['--headless=new', '--disable-gpu'] : []),
+    // En la CI (contenedor Linux) Edge no arranca con el sandbox ni con /dev/shm pequeño.
+    ...(process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
 ];
 
 // Una "capability" por navegador. WebdriverIO descarga solo el driver que haga falta.

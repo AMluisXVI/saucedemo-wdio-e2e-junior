@@ -8,6 +8,8 @@ import CheckoutPage from '../../pages/checkout.page.js';
 Given('I am on the checkout form with {string} in the cart', async (product) => {
     await InventoryPage.addToCart(product);
     await InventoryPage.openCart();
+    // Primero se espera a estar en el carrito: así el nombre no se busca aún en la lista de productos.
+    await expect(browser).toHaveUrl(expect.stringContaining('/cart.html'));
     await expect(CartPage.itemName).toHaveText(product);
     await CartPage.checkout();
     await expect(browser).toHaveUrl(expect.stringContaining('/checkout-step-one.html'));
