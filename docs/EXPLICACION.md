@@ -41,8 +41,7 @@ En `wdio.conf.js`:
 - **`HEADLESS=true`**: corre sin abrir ventanas (lo usa la CI).
 - **`baseUrl`**: así los pasos usan `browser.url('/')` y no repiten la dirección.
 - **`waitforTimeout: 10000`**: tiempo máximo que se espera un elemento.
-- **`connectionRetryCount: 3`**: si el navegador no arranca a la primera, se reintenta.
-- **`specFileRetries: 1`**: si un `.feature` falla por algo pasajero (la red), se repite una vez al final.
+- **Sin reintentos de escenarios**: si una prueba falla, se ve. Un reintento automático escondería fallos intermitentes. (WebdriverIO ya reintenta por defecto 3 veces la conexión con el driver.)
 - **`maxInstances: 6`**: 2 features × 3 navegadores corren en paralelo.
 - **Hooks**:
   - `onPrepare`: borra los resultados anteriores de Allure.
@@ -105,8 +104,8 @@ Manejo de errores:
 - **Casos negativos**: 7 escenarios comprueban que la tienda muestra el error correcto y no deja avanzar.
 - **Mensajes claros al fallar**: WebdriverIO muestra *Expected* y *Received*. Por ejemplo, *Expected "Thank you for your order!"*, *Received "Thanks!"*.
 - **Captura de pantalla** del paso que falló, adjunta en Allure.
-- **`strict: true`** y **`failAmbiguousDefinitions`**: un paso sin definir o definido dos veces hace fallar la ejecución, en vez de saltarse en silencio.
-- **Reintentos** solo para fallos de infraestructura (arranque del navegador, un `.feature` completo una vez). Nunca se ocultan fallos reales.
+- **Pasos sin definir o duplicados**: un paso sin definir falla por defecto en Cucumber, y `failAmbiguousDefinitions` hace fallar uno definido dos veces, en vez de saltarlo en silencio.
+- **Sin reintentos de escenarios**: un fallo intermitente se ve y se corrige, no se esconde.
 - **Estado limpio** entre escenarios: ningún escenario depende de otro.
 
 ### 4.6 Calidad del código

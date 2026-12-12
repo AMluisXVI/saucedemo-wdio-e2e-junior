@@ -82,7 +82,7 @@ The same options can be combined with environment variables:
 
 An unknown browser name stops the run at once with a clear message.
 
-**How failures are handled:** every step waits up to 10 s for elements (`waitforTimeout`), a failed step saves a screenshot that Allure attaches to that step, browser start-up is retried 3 times, and a feature file that fails is run once more at the end to rule out network hiccups. Undefined or duplicated steps make the run fail instead of being skipped. After each scenario the cookies and `localStorage` are cleared, so scenarios never depend on each other.
+**How failures are handled:** every step waits up to 10 s for elements (`waitforTimeout`), a failed step saves a screenshot that Allure attaches to that step, and failed scenarios are not retried, so flaky behaviour shows up instead of being hidden. Undefined or duplicated steps make the run fail instead of being skipped. After each scenario the cookies and `localStorage` are cleared, so scenarios never depend on each other.
 
 <a id="allure-report"></a>
 <img src=".github/readme/s04.svg" width="100%" alt="Allure report"/>

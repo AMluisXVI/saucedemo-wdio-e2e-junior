@@ -21,8 +21,7 @@ const chromiumPrefs = {
 };
 const chromiumArgs = [
     '--window-size=1280,800',
-    '--disable-search-engine-choice-screen',
-    ...(headless ? ['--headless=new', '--disable-gpu'] : []),
+    ...(headless ? ['--headless=new'] : []),
     // En la CI (contenedor Linux) Edge no arranca con el sandbox ni con /dev/shm pequeño.
     ...(process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
 ];
@@ -68,12 +67,6 @@ export const config = {
     logLevel: 'warn',
     // Cuánto esperar (ms) a que aparezca un elemento o se cumpla un expect.
     waitforTimeout: 10000,
-    // Reintentos al abrir la sesión del navegador (fallos de red o del driver).
-    connectionRetryTimeout: 120000,
-    connectionRetryCount: 3,
-    // Si un .feature falla por algo pasajero (red), se repite una vez entero.
-    specFileRetries: 1,
-    specFileRetriesDeferred: true,
 
     framework: 'cucumber',
     cucumberOpts: {
@@ -81,9 +74,8 @@ export const config = {
         // Tiempo máximo de cada paso.
         timeout: 60000,
         tags: process.env.TAGS || '',
-        // Un paso sin definir o definido dos veces hace fallar el escenario (no se ignora).
-        strict: true,
-        ignoreUndefinedDefinitions: false,
+        // Un paso definido dos veces hace fallar el escenario.
+        // (Un paso sin definir ya falla por defecto.)
         failAmbiguousDefinitions: true,
     },
 

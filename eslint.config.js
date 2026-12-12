@@ -9,8 +9,7 @@ export default [
         languageOptions: {
             ecmaVersion: 'latest',
             sourceType: 'module',
-            // Node para la configuración y browser para el código dentro de browser.execute().
-            globals: { ...globals.node, ...globals.browser },
+            globals: globals.node,
         },
         rules: {
             'no-unused-vars': ['error', { args: 'none' }],
@@ -18,5 +17,10 @@ export default [
             quotes: ['error', 'single'],
             semi: ['error', 'always'],
         },
+    },
+    {
+        // El código dentro de browser.execute() corre en el navegador (usa window).
+        files: ['wdio.conf.js'],
+        languageOptions: { globals: globals.browser },
     },
 ];

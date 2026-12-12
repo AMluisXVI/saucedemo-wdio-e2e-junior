@@ -15,10 +15,6 @@ import CheckoutPage from '../../pages/checkout.page.js';
 Given('I am on the checkout form with {string} in the cart', async (product) => {
     await InventoryPage.addToCart(product);
     await InventoryPage.openCart();
-    // Saucedemo cambia la URL antes de pintar el carrito: se espera a que el carrito esté
-    // en pantalla para no buscar el nombre todavía en la lista de productos.
-    await expect(browser).toHaveUrl(expect.stringContaining('/cart.html'));
-    await expect(CartPage.checkoutButton).toBeDisplayed();
     await expect(CartPage.itemName).toHaveText(product);
     await CartPage.checkout();
     await expect(browser).toHaveUrl(expect.stringContaining('/checkout-step-one.html'));
@@ -36,7 +32,6 @@ Then('the cart badge should show {string}', async (count) => {
 When('I open the cart', async () => {
     await InventoryPage.openCart();
     await expect(browser).toHaveUrl(expect.stringContaining('/cart.html'));
-    await expect(CartPage.checkoutButton).toBeDisplayed();
 });
 
 // El carrito tiene un solo producto, con el nombre y precio esperados.

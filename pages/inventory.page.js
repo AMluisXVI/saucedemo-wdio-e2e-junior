@@ -1,4 +1,5 @@
 import { $ } from '@wdio/globals';
+import CartPage from './cart.page.js';
 
 /**
  * Page object de la página de productos (/inventory.html).
@@ -35,11 +36,14 @@ class InventoryPage {
     }
 
     /**
-     * Abre el carrito.
+     * Abre el carrito y espera a que esté en pantalla.
+     * Saucedemo cambia la URL antes de pintar el carrito; esperar al botón Checkout
+     * (que solo existe en el carrito) evita leer todavía la lista de productos.
      * @returns {Promise<void>}
      */
     async openCart() {
         await this.cartLink.click();
+        await CartPage.checkoutButton.waitForDisplayed();
     }
 }
 

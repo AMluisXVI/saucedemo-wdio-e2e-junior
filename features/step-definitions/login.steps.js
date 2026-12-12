@@ -17,6 +17,9 @@ import { browser, expect } from '@wdio/globals';
 import LoginPage from '../../pages/login.page.js';
 import InventoryPage from '../../pages/inventory.page.js';
 
+// Contraseña común de todos los usuarios de prueba de saucedemo.
+const PASSWORD = 'secret_sauce';
+
 // Abre el login y comprueba que cargó.
 Given('I am on the login page', async () => {
     await LoginPage.open();
@@ -27,7 +30,7 @@ Given('I am on the login page', async () => {
 // Lo usa checkout.feature en su Background.
 Given('I am logged in as {string}', async (username) => {
     await LoginPage.open();
-    await LoginPage.login(username, 'secret_sauce');
+    await LoginPage.login(username, PASSWORD);
     await expect(browser).toHaveUrl(expect.stringContaining('/inventory.html'));
 });
 
