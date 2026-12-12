@@ -1,0 +1,55 @@
+# Corre el lint y los escenarios BDD en Chrome, Firefox y Edge en cada push y pull request.
+name: E2E tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
+  e2e:
+    needs: lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox, edge]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Run scenarios on ${{ matrix.browser }}
+        shell: bash
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee e2e.log
+        env:
+          BROWSERS: ${{ matrix.browser }}
+          HEADLESS: 'true'
+      - name: Show the end of the log as an annotation
+        if: failure()
+        shell: bash
+        run: |
+          log=$(tail -n 60 e2e.log | sed -e 's/%/%25/g' | sed -e ':a;N;$!ba;s/\n/%0A/g')
+          echo "::error title=E2E log (${{ matrix.browser }})::${log}"
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ matrix.browser }}
+          path: allure-results

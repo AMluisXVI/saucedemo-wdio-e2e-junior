@@ -1,11 +1,25 @@
-// Page object del carrito.
-class CartPage {
-    // Nombre del producto que está en el carrito.
-    get itemName() { return $('.inventory_item_name'); }
-    // Botón para pasar a pagar.
-    get checkoutButton() { return $('#checkout'); }
+import { $, $$ } from '@wdio/globals';
 
-    // Pasa al checkout.
+/**
+ * Page object del carrito (/cart.html).
+ */
+class CartPage {
+    /** Ruta de la página (se suma al baseUrl). */
+    path = '/cart.html';
+
+    /** Todas las filas de productos del carrito ($$ devuelve una lista). */
+    get items() { return $$('[data-test="inventory-item"]'); }
+    /** Nombre del producto (en los escenarios el carrito tiene uno solo). */
+    get itemName() { return $('[data-test="inventory-item-name"]'); }
+    /** Precio del producto, p. ej. "$29.99". */
+    get itemPrice() { return $('[data-test="inventory-item-price"]'); }
+    /** Botón "Checkout". */
+    get checkoutButton() { return $('[data-test="checkout"]'); }
+
+    /**
+     * Pasa al formulario del checkout (/checkout-step-one.html).
+     * @returns {Promise<void>}
+     */
     async checkout() {
         await this.checkoutButton.click();
     }
