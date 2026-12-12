@@ -7,15 +7,23 @@ Feature: Checkout
   Background:
     Given I am logged in as "standard_user"
 
-  @smoke
-  Scenario: A customer buys one product
+  Scenario: Adding a product updates the cart badge
     When I add "Sauce Labs Backpack" to the cart
     Then the cart badge should show "1"
+
+  Scenario: The cart shows the added product and its price
+    Given I have "Sauce Labs Backpack" in the cart
     When I open the cart
     Then the cart should contain only "Sauce Labs Backpack" with price "$29.99"
-    When I proceed to checkout
-    And I fill in first name "John", last name "Doe" and postal code "12345"
+
+  Scenario: The order overview shows the item total
+    Given I am on the checkout form with "Sauce Labs Backpack" in the cart
+    When I fill in first name "John", last name "Doe" and postal code "12345"
     Then the order overview should show "Sauce Labs Backpack" with "Item total: $29.99"
+
+  @smoke
+  Scenario: A customer finishes the order
+    Given I am on the order overview with "Sauce Labs Backpack"
     When I finish the order
     Then I should see the message "Thank you for your order!"
     And the cart should be empty

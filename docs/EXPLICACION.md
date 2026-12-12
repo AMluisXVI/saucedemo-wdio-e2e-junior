@@ -82,10 +82,13 @@ Escenarios:
 | Login | A standard user logs in | positivo |
 | Login | A locked out user is rejected | negativo |
 | Login | Login is rejected (wrong password, empty username, empty password) | 3 negativos |
-| Checkout | A customer buys one product | positivo, flujo completo |
+| Checkout | Adding a product updates the cart badge | positivo |
+| Checkout | The cart shows the added product and its price | positivo |
+| Checkout | The order overview shows the item total | positivo |
+| Checkout | A customer finishes the order | positivo |
 | Checkout | Checkout form shows an error (first name, last name, postal code) | 3 negativos |
 
-En total son 9 escenarios por navegador.
+En total son 12 escenarios por navegador. Cada escenario prueba **una sola regla** (un When y su Then), así cuando falla se sabe enseguida qué se rompió. Para llegar rápido al punto de partida, los Given reutilizan pasos (por ejemplo *I am on the order overview with ...* añade el producto, abre el carrito y llena el formulario).
 
 ### 4.5 Aserciones y manejo de errores
 
@@ -104,7 +107,13 @@ Las aserciones están en los pasos **Then**. Usan el `expect` de WebdriverIO, qu
 Manejo de errores:
 
 - **Casos negativos**: 7 escenarios comprueban que la tienda muestra el error correcto y no deja avanzar.
-- **Mensajes claros al fallar**: WebdriverIO muestra *Expected* y *Received*. Por ejemplo, *Expected "Thank you for your order!"*, *Received "Thanks!"*.
+- **Mensajes claros al fallar**: cada aserción clave lleva un mensaje propio (`{ message: '...' }`) que explica la regla de negocio, y después WebdriverIO muestra *Expected* y *Received*. Por ejemplo:
+
+  ```
+  Error: The order confirmation message is wrong
+  Expected: "Thank you for your order!"
+  Received: "Thanks!"
+  ```
 - **Captura de pantalla** del paso que falló, adjunta en Allure.
 - **Pasos sin definir o duplicados**: un paso sin definir falla por defecto en Cucumber, y `failAmbiguousDefinitions` hace fallar uno definido dos veces, en vez de saltarlo en silencio.
 - **Sin reintentos de escenarios**: un fallo intermitente se ve y se corrige, no se esconde.

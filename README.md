@@ -10,7 +10,7 @@ Automated end-to-end tests for [saucedemo.com](https://www.saucedemo.com/) with 
 
 A guide in Spanish that explains every tool and decision is in [docs/EXPLICACION.md](docs/EXPLICACION.md).
 
-**Highlights:** 2 features · 9 scenarios × 3 browsers · positive and negative cases · data-driven `Scenario Outline` tables · assertions on text, URL, cart badge, item count and prices · CI on GitHub Actions for every browser.
+**Highlights:** 2 features · 12 scenarios × 3 browsers · positive and negative cases · data-driven `Scenario Outline` tables · assertions on text, URL, cart badge, item count and prices, each with a business-level failure message · CI on GitHub Actions for every browser.
 
 <a id="test-cases"></a>
 <img src=".github/readme/s01.svg" width="100%" alt="Test cases"/>
@@ -18,7 +18,10 @@ A guide in Spanish that explains every tool and decision is in [docs/EXPLICACION
 
 | Feature | Scenario | What it checks |
 |---|---|---|
-| **UC-1** `features/checkout.feature` | *A customer buys one product* | Log in as `standard_user`, add **Sauce Labs Backpack**, cart badge shows `1`, the cart has only that product at `$29.99`, fill in the form, the overview shows `Item total: $29.99`, finish and see **"Thank you for your order!"**, the cart is empty again |
+| **UC-1** `features/checkout.feature` | *Adding a product updates the cart badge* | Log in as `standard_user`, add **Sauce Labs Backpack**, the cart badge shows `1` |
+| | *The cart shows the added product and its price* | The cart has only that product, at `$29.99` |
+| | *The order overview shows the item total* | After filling in the form, the overview shows the product and `Item total: $29.99` |
+| | *A customer finishes the order* | Finishing shows **"Thank you for your order!"** and the cart is empty again |
 | | *Checkout form shows an error when … is missing* (outline, 3 rows) | Leaving first name, last name or postal code empty shows the exact error and the form does not move on |
 | **UC-2** `features/login.feature` | *A standard user logs in* | `standard_user` reaches `/inventory.html` and the **Products** page, with no error |
 | | *A locked out user is rejected* | `locked_out_user` sees *"Epic sadface: Sorry, this user has been locked out."* and stays on the login page |
