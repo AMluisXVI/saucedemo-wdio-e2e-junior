@@ -1,20 +1,28 @@
-// Page object del checkout: formulario, resumen y mensaje final.
-class CheckoutPage {
-    // Campos del formulario y botón Continue.
-    get firstName() { return $('#first-name'); }
-    get lastName() { return $('#last-name'); }
-    get postalCode() { return $('#postal-code'); }
-    get continueButton() { return $('#continue'); }
-    // Botón Finish (en la página de resumen).
-    get finishButton() { return $('#finish'); }
-    // Mensaje final: "Thank you for your order!".
-    get completeHeader() { return $('.complete-header'); }
+import { $ } from '@wdio/globals';
 
-    // Llena el formulario y pulsa Continue.
+// Page object del checkout: formulario (paso 1), resumen (paso 2) y mensaje final.
+class CheckoutPage {
+    // Paso 1: formulario.
+    get firstName() { return $('[data-test="firstName"]'); }
+    get lastName() { return $('[data-test="lastName"]'); }
+    get postalCode() { return $('[data-test="postalCode"]'); }
+    get continueButton() { return $('[data-test="continue"]'); }
+    // Mensaje de error del formulario ("Error: First Name is required").
+    get error() { return $('[data-test="error"]'); }
+
+    // Paso 2: resumen del pedido.
+    get itemName() { return $('[data-test="inventory-item-name"]'); }
+    get subtotal() { return $('[data-test="subtotal-label"]'); }
+    get finishButton() { return $('[data-test="finish"]'); }
+
+    // Página final: "Thank you for your order!".
+    get completeHeader() { return $('[data-test="complete-header"]'); }
+
+    // Llena el formulario y pulsa Continue. Un valor vacío deja el campo vacío.
     async fillInformation(firstName, lastName, postalCode) {
-        await this.firstName.setValue(firstName);
-        await this.lastName.setValue(lastName);
-        await this.postalCode.setValue(postalCode);
+        if (firstName) await this.firstName.setValue(firstName);
+        if (lastName) await this.lastName.setValue(lastName);
+        if (postalCode) await this.postalCode.setValue(postalCode);
         await this.continueButton.click();
     }
 

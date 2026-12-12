@@ -1,17 +1,24 @@
-// Page object de la página de productos.
+import { $ } from '@wdio/globals';
+
+// Page object de la página de productos (/inventory.html).
 class InventoryPage {
-    // Selectores CSS: el punto (.) busca por clase.
-    get title() { return $('.title'); }
-    get cartLink() { return $('.shopping_cart_link'); }
+    // Título de la página: "Products".
+    get title() { return $('[data-test="title"]'); }
+    // Icono del carrito y el número de productos que tiene (badge).
+    get cartLink() { return $('[data-test="shopping-cart-link"]'); }
+    get cartBadge() { return $('[data-test="shopping-cart-badge"]'); }
+
+    // Botón "Add to cart" de un producto.
+    // El data-test se forma con el nombre del producto:
+    // "Sauce Labs Backpack" -> "add-to-cart-sauce-labs-backpack"
+    addToCartButton(productName) {
+        const slug = productName.toLowerCase().replaceAll(' ', '-');
+        return $(`[data-test="add-to-cart-${slug}"]`);
+    }
 
     // Añade un producto al carrito.
-    // El botón tiene un id hecho con el nombre del producto:
-    // "Sauce Labs Backpack" -> "add-to-cart-sauce-labs-backpack"
-    // Se busca con [id="..."] y no con #...: así funcionan también nombres con puntos
-    // o paréntesis, que en un selector #... tienen otro significado.
     async addToCart(productName) {
-        const id = 'add-to-cart-' + productName.toLowerCase().replaceAll(' ', '-');
-        await $(`[id="${id}"]`).click();
+        await this.addToCartButton(productName).click();
     }
 
     // Abre el carrito.

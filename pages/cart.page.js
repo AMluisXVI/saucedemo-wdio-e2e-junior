@@ -1,9 +1,13 @@
-// Page object del carrito.
+import { $, $$ } from '@wdio/globals';
+
+// Page object del carrito (/cart.html).
 class CartPage {
-    // Nombre del producto que está en el carrito.
-    get itemName() { return $('.inventory_item_name'); }
-    // Botón para pasar a pagar.
-    get checkoutButton() { return $('#checkout'); }
+    // Cada producto del carrito.
+    get items() { return $$('[data-test="inventory-item"]'); }
+    // Nombre y precio del producto (en los escenarios el carrito tiene uno solo).
+    get itemName() { return $('[data-test="inventory-item-name"]'); }
+    get itemPrice() { return $('[data-test="inventory-item-price"]'); }
+    get checkoutButton() { return $('[data-test="checkout"]'); }
 
     // Pasa al checkout.
     async checkout() {
